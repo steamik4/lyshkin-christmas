@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05090f">
+<title>Lyshkin Christmas</title>
+<meta name="description" content="Lyshkin Christmas — ёлка в ночном лесу: тёплый свет, гирлянда, снег и обратный отсчёт до Нового года.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23060b12'/%3E%3Cpath d='M16 4 22 16 18 16 24 26 8 26 14 16 10 16Z' fill='%232e8f52'/%3E%3Ccircle cx='16' cy='3' r='2' fill='%23ffdf8a'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;overflow:hidden;background:#05090f;color:#ccd8d2;
+  font-family:Consolas,"DejaVu Sans Mono","Courier New",monospace;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(ellipse 130% 82% at 50% 112%,rgba(255,166,72,.20),transparent 62%),
+    radial-gradient(ellipse 78% 52% at 84% 6%,rgba(104,146,255,.15),transparent 64%),
+    radial-gradient(ellipse 66% 46% at 12% 24%,rgba(38,186,150,.13),transparent 66%),
+    linear-gradient(168deg,#050a13 0%,#07131c 36%,#0b1220 66%,#150f1d 100%);
+}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.85;animation:twinkle 9s ease-in-out infinite alternate;
+  background-image:
+    radial-gradient(1px 1px at 3% 14%,rgba(240,248,250,.95) 50%,transparent 100%),
+    radial-gradient(1px 1px at 9% 41%,rgba(240,248,250,.6) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 15% 9%,rgba(255,226,166,.85) 50%,transparent 100%),
+    radial-gradient(1px 1px at 21% 27%,rgba(226,240,246,.7) 50%,transparent 100%),
+    radial-gradient(1px 1px at 27% 55%,rgba(226,240,246,.5) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 33% 17%,rgba(255,232,186,.7) 50%,transparent 100%),
+    radial-gradient(1px 1px at 39% 38%,rgba(232,242,247,.72) 50%,transparent 100%),
+    radial-gradient(1px 1px at 44% 6%,rgba(255,255,255,.9) 50%,transparent 100%),
+    radial-gradient(1px 1px at 52% 30%,rgba(232,242,247,.55) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 58% 12%,rgba(255,228,170,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 63% 46%,rgba(226,240,246,.58) 50%,transparent 100%),
+    radial-gradient(1px 1px at 69% 22%,rgba(232,242,247,.8) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 74% 52%,rgba(255,236,196,.6) 50%,transparent 100%),
+    radial-gradient(1px 1px at 81% 11%,rgba(240,248,250,.88) 50%,transparent 100%),
+    radial-gradient(1px 1px at 86% 33%,rgba(226,240,246,.55) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 91% 19%,rgba(255,230,176,.72) 50%,transparent 100%),
+    radial-gradient(1px 1px at 95% 44%,rgba(232,242,247,.6) 50%,transparent 100%),
+    radial-gradient(1px 1px at 6% 62%,rgba(226,240,246,.4) 50%,transparent 100%),
+    radial-gradient(1px 1px at 48% 58%,rgba(232,242,247,.35) 50%,transparent 100%),
+    radial-gradient(1px 1px at 88% 60%,rgba(226,240,246,.32) 50%,transparent 100%);
+}
+@keyframes twinkle{from{opacity:.55}to{opacity:.95}}
+
+.aurora{position:fixed;left:-16vw;top:-26vh;width:132vw;height:74vh;z-index:0;pointer-events:none;opacity:.42;
+  filter:blur(46px);mix-blend-mode:screen;transform:rotate(-7deg);
+  background:
+    radial-gradient(ellipse 38% 46% at 24% 62%,rgba(20,208,140,.34),transparent 62%),
+    radial-gradient(ellipse 34% 40% at 56% 38%,rgba(46,168,168,.26),transparent 64%),
+    radial-gradient(ellipse 32% 38% at 80% 58%,rgba(84,116,232,.28),transparent 62%);
+  animation:drift 21s ease-in-out infinite alternate}
+.aurora::after{content:"";position:absolute;inset:14% 6%;filter:blur(30px);transform:skewY(-11deg);
+  background:linear-gradient(112deg,transparent 8%,rgba(78,224,158,.22) 24%,rgba(94,178,224,.24) 40%,rgba(118,92,214,.20) 54%,transparent 74%);
+  animation:wave 15s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-2%,0,0) rotate(-8deg) scale(1)}to{transform:translate3d(3%,4%,0) rotate(-3deg) scale(1.07)}}
+@keyframes wave{from{opacity:.4;transform:translateX(-3%) skewY(-11deg)}to{opacity:.85;transform:translateX(4%) skewY(-4deg)}}
+
+.moon-halo{position:fixed;top:9%;right:11%;width:clamp(74px,9vw,132px);aspect-ratio:1;z-index:0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(238,246,226,.17),rgba(178,216,222,.08) 42%,transparent 74%)}
+.moon{position:absolute;inset:29%;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 34% 30%,#fffaea 0%,#e8eedb 44%,#c3d1c6 74%,#95a9ae 100%);
+  box-shadow:0 0 20px rgba(222,241,220,.35),0 0 66px rgba(174,222,216,.20);opacity:.86}
+.moon::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(126deg,rgba(255,255,255,.26),transparent 52%,rgba(48,74,80,.14))}
+
+.horizon{position:fixed;left:0;right:0;bottom:-1px;height:27vh;min-height:132px;z-index:0;pointer-events:none;opacity:.85}
+.horizon svg{display:block;width:100%;height:100%}
+.ridge-back{fill:#08141d;opacity:.8}.ridge-front{fill:#0a1c22;opacity:.92}.pine{fill:#061219;opacity:.95}
+
+#ascii{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;
+  filter:drop-shadow(0 0 2px rgba(86,255,150,.26)) drop-shadow(0 0 8px rgba(28,210,110,.14))}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 52%,transparent 40%,rgba(0,0,0,.36) 84%,rgba(0,0,0,.62) 100%)}
+
+.countdown{position:fixed;z-index:6;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  width:min(540px,calc(100vw - 30px));padding:12px 18px 11px;pointer-events:none;text-align:center;
+  border:1px solid rgba(240,203,132,.22);border-radius:16px;
+  background:linear-gradient(135deg,rgba(6,14,20,.78),rgba(13,24,27,.6));
+  box-shadow:0 14px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06),0 0 34px rgba(226,178,96,.09);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.cd-title{margin:0 0 8px;font-size:9px;line-height:1;letter-spacing:.26em;text-transform:uppercase;color:rgba(233,215,175,.8)}
+.cd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cd-unit{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.cd-value{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.05em;line-height:1;
+  font-size:clamp(20px,3.1vw,30px);color:#f6ecc3;
+  text-shadow:0 0 8px rgba(255,228,160,.46),0 0 20px rgba(240,188,94,.22)}
+.cd-label{font-size:8px;line-height:1;letter-spacing:.16em;text-transform:uppercase;color:rgba(186,206,196,.72)}
+.cd-done{font-size:clamp(15px,2.4vw,20px);letter-spacing:.12em;color:#ffe6a8;text-shadow:0 0 18px rgba(255,196,96,.5)}
+
+.hud{position:fixed;left:14px;right:14px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 30px));z-index:6;
+  display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;color:#bfae74;
+  text-shadow:0 1px 6px #000;pointer-events:none}
+.credit{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:7;text-align:center;
+  font-size:11px;letter-spacing:.14em;color:rgba(236,220,171,.92);pointer-events:none;
+  text-shadow:0 1px 10px #000,0 0 18px rgba(255,198,100,.22)}
+.credit i{color:#5f7568;font-style:normal;padding:0 6px}
+
+@media (max-width:560px){
+  .countdown{top:max(10px,env(safe-area-inset-top));width:calc(100vw - 24px);padding:9px 12px 8px;border-radius:13px}
+  .cd-title{font-size:8px;letter-spacing:.2em;margin-bottom:7px}
+  .cd-value{font-size:clamp(19px,6vw,26px);letter-spacing:.02em}
+  .cd-label{font-size:7px;letter-spacing:.1em}
+  .hud{font-size:9px;left:9px;right:9px;letter-spacing:.12em}
+  .credit{font-size:10px;letter-spacing:.1em}
+  .moon-halo{top:11%;right:6%;width:72px}
+  .horizon{height:18vh;min-height:96px}
+}
+@media (prefers-reduced-motion:reduce){
+  .aurora,.aurora::after,.stars{animation:none}
+  .credit{text-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"></div>
+<div class="moon-halo" aria-hidden="true"><div class="moon"></div></div>
+<div class="horizon" aria-hidden="true">
+  <svg viewBox="0 0 1600 300" preserveAspectRatio="none">
+    <path class="ridge-back" d="M0 246 L80 182 132 226 212 148 292 228 368 164 442 240 528 154 612 232 692 174 772 238 852 152 932 228 1022 160 1108 236 1192 154 1272 226 1362 166 1452 232 1522 178 1600 224 L1600 300 L0 300Z"/>
+    <path class="ridge-front" d="M0 270 L70 220 118 262 192 188 260 258 334 208 412 268 492 194 568 261 652 209 737 268 822 190 897 256 982 203 1062 269 1147 196 1227 262 1312 208 1397 267 1482 205 1542 255 1600 216 L1600 300 L0 300Z"/>
+    <g class="pine">
+      <path d="M0 300 L0 244 22 265 10 262 31 229 20 236 42 194 64 236 53 229 73 263 61 259 83 287 83 300Z"/>
+      <path d="M132 300 L132 254 148 269 139 266 157 234 149 239 169 200 189 239 180 234 198 269 187 266 205 289 205 300Z"/>
+      <path d="M330 300 L330 252 348 268 337 263 360 223 351 230 374 180 398 230 387 223 408 266 397 262 420 291 420 300Z"/>
+      <path d="M605 300 L605 262 620 273 613 268 630 239 623 245 642 204 661 245 653 239 672 273 663 269 680 292 680 300Z"/>
+      <path d="M910 300 L910 251 930 269 919 263 943 219 932 228 956 173 982 228 970 219 993 266 982 262 1005 292 1005 300Z"/>
+      <path d="M1210 300 L1210 257 1226 271 1218 267 1236 233 1228 239 1248 192 1269 239 1260 233 1280 269 1270 265 1290 291 1290 300Z"/>
+      <path d="M1450 300 L1450 247 1468 264 1458 259 1480 217 1471 224 1494 173 1517 224 1507 217 1528 262 1518 258 1540 291 1540 300Z"/>
+    </g>
+  </svg>
+</div>
+
+<canvas id="ascii" aria-hidden="true"></canvas>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<section class="countdown" aria-label="Обратный отсчёт до Нового года">
+  <p class="cd-title">До Нового года</p>
+  <div class="cd-grid" role="timer" aria-live="off" id="cd-grid">
+    <div class="cd-unit"><span class="cd-value" id="cd-days">000</span><span class="cd-label">дней</span></div>
+    <div class="cd-unit"><span class="cd-value" id="cd-hours">00</span><span class="cd-label">часов</span></div>
+    <div class="cd-unit"><span class="cd-value" id="cd-min">00</span><span class="cd-label">минут</span></div>
+    <div class="cd-unit"><span class="cd-value" id="cd-sec">00</span><span class="cd-label">секунд</span></div>
+  </div>
+</section>
+
+<div class="hud"><span>LYSHKIN CHRISTMAS</span><span id="fps">— FPS</span></div>
+<footer class="credit">Lyshkin Christmas</footer>
+
+<script>
+(() => {
+'use strict';
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+/* ---------------------------------- scene --------------------------------- */
+const CAM = 7.4, TILT = 0.24, ZOOM = 1.0;
+const BASE = -1.05, TREE_H = 3.0, TREE_R = 1.06, TIERS = 4;
+const ANCHOR = 0.66;          // vertical anchor of scene origin, share of grid height
+
+const T_GROUND = 0, T_TREE = 1, T_GARLAND = 2, T_BAUBLE = 3, T_STAR = 4, T_GIFT = 5, T_TRUNK = 6, T_RIBBON = 7;
+
+let seed = 20261;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const rand = (a, b) => a + (b - a) * rnd();
+
+const PX = [], PY = [], PZ = [], PR = [], PG = [], PB = [], PT = [], PF = [], P0 = [], PK = [];
+function add(x, y, z, r, g, b, typ, t0, phase) {
+  PX.push(x); PY.push(y); PZ.push(z);
+  PR.push(r); PG.push(g); PB.push(b);
+  PT.push(typ); P0.push(t0); PF.push(phase === undefined ? rnd() * TAU : phase);
+  PK.push(0);
+}
+const treeR = h => {
+  const frac = (h * TIERS) % 1;
+  return TREE_R * (1 - h) * (0.62 + 0.38 * (1 - frac));
+};
+function sphere(cx, cy, cz, rad, n, col, typ, t0) {
+  for (let i = 0; i < n; i++) {
+    let x = rand(-1, 1), y = rand(-1, 1), z = rand(-1, 1);
+    const l = Math.hypot(x, y, z) || 1;
+    add(cx + x / l * rad, cy + y / l * rad, cz + z / l * rad, col[0], col[1], col[2], typ, t0);
+  }
+}
+
+function buildScene(giftScale) {
+  PX.length = PY.length = PZ.length = PR.length = PG.length = PB.length = PT.length = PF.length = P0.length = PK.length = 0;
+  seed = 20261;
+  const gs = giftScale || 1;
+
+  /* --- snow field, warm light pool around the tree --- */
+  for (let i = 0; i < 3000; i++) {
+    const rr = 3.3 * Math.sqrt(rnd()), a = rnd() * TAU;
+    const sh = 150 + rnd() * 80;
+    add(rr * Math.cos(a), BASE - 0.04 + rand(-0.03, 0.05), rr * Math.sin(a),
+      sh * 0.8, sh * 0.9, sh, T_GROUND, rand(0, 0.9));
+  }
+
+  /* --- trunk --- */
+  for (let i = 0; i < 260; i++) {
+    const a = rnd() * TAU, r = rand(0.09, 0.15);
+    add(r * Math.cos(a), BASE + rand(0, 0.55), r * Math.sin(a), 104, 66, 40, T_TRUNK, rand(0.3, 0.8));
+  }
+
+  /* --- tree: filled cone, denser towards the silhouette --- */
+  for (let i = 0; i < 34000; i++) {
+    const u = rnd();
+    const h = 1 - Math.pow(1 - u, 1 / 2.6);         // denser at the wide base
+    const a = rnd() * TAU;
+    const shell = rnd() < 0.44;
+    const rr = shell ? rand(0.86, 1.0) : Math.sqrt(rnd()) * 0.94;
+    const r = treeR(h) * rr;
+    const k = rnd();
+    const g = 172 + 42 * k + 22 * h;                // deeper green low, warmer top
+    add(r * Math.cos(a), BASE + h * TREE_H + rand(-0.012, 0.012), r * Math.sin(a),
+      16 + 20 * k + 46 * h, g, 48 + 22 * k + 14 * h, T_TREE, 0.45 + h * 2.6 + rnd() * 0.1);
+  }
+
+  /* --- warm garland spiral --- */
+  for (let i = 0; i < 4200; i++) {
+    const h = 0.05 + (i / 4199) * 0.83;
+    const a = h * 6.6 * TAU;
+    const r = treeR(h) * (1.02 + rnd() * 0.09);
+    const warm = (i % 2) === 0;
+    add(r * Math.cos(a), BASE + h * TREE_H + rand(-0.03, 0.03), r * Math.sin(a),
+      warm ? 255 : 255, warm ? 208 : 104, warm ? 120 : 84,
+      T_GARLAND, 2.9 + (i / 4199) * 0.55, h * 46);
+  }
+
+  /* --- baubles --- */
+  const BAUBLES = [[236, 60, 64], [255, 198, 86], [96, 150, 255], [255, 138, 190], [255, 148, 52], [176, 104, 232]];
+  for (let i = 0; i < 30; i++) {
+    const h = rand(0.1, 0.86), a = rnd() * TAU, r = treeR(h) * 0.96;
+    const col = BAUBLES[i % BAUBLES.length];
+    sphere(r * Math.cos(a), BASE + h * TREE_H - 0.05, r * Math.sin(a), 0.11, 150, col, T_BAUBLE, 3.1 + rand(0, 1.3));
+  }
+
+  /* --- five point star on top is drawn as a crisp glyph shape in render() --- */
+
+  /* --- gift boxes with ribbons, resting on the snow --- */
+  const gifts = [
+    [34, 1.62, 0.86, 0.6, 0.8, -16, [72, 102, 190], [255, 202, 96]],
+    [98, 1.78, 0.68, 0.5, 0.64, 18, [58, 152, 96], [238, 74, 68]],
+    [-58, 1.8, 0.74, 0.54, 0.7, 28, [206, 78, 72], [255, 214, 126]]
+  ];
+  for (const [deg, dist, sx, sy, sz, yaw, body, rib] of gifts) {
+    const ga = deg * Math.PI / 180, ya = yaw * Math.PI / 180;
+    const bx = Math.min(2.4, Math.max(1.14, dist * gs)) * Math.cos(ga), bz = Math.min(2.4, Math.max(1.14, dist * gs)) * Math.sin(ga), by = BASE + sy * gs / 2;
+    const c2 = Math.cos(ya), s2 = Math.sin(ya);
+    const w = sx * gs, hgt = sy * gs, dpt = sz * gs;
+    const areas = [hgt * dpt, hgt * dpt, w * dpt, w * dpt, w * hgt, w * hgt];
+    const sum = areas.reduce((m, n) => m + n, 0);
+    for (let i = 0; i < 3600; i++) {
+      let pick = rnd() * sum, face = 0;
+      while (face < 5 && (pick -= areas[face]) > 0) face++;
+      const axis = face >> 1, sign = (face & 1) ? 1 : -1;
+      let vx = rand(-0.5, 0.5) * w, vy = rand(-0.5, 0.5) * hgt, vz = rand(-0.5, 0.5) * dpt;
+      if (axis === 0) vx = sign * w / 2; else if (axis === 1) vy = sign * hgt / 2; else vz = sign * dpt / 2;
+      const ribW = 0.085 * (w + dpt);
+      const isRib = (Math.abs(vx) < ribW && axis !== 0) || (Math.abs(vz) < ribW && axis !== 2);
+      const col = isRib ? rib : body;
+      const sh = rand(0.88, 1.08);
+      const rx = vx * c2 + vz * s2, rz = -vx * s2 + vz * c2;
+      add(rx + bx, vy + by, rz + bz, col[0] * sh, col[1] * sh, col[2] * sh,
+        isRib ? T_RIBBON : T_GIFT, 5.0 + rnd() * 1.2);
+    }
+  }
+
+}
+
+/* --------------------------------- renderer ------------------------------- */
+const canvas = document.getElementById('ascii');
+const ctx = canvas.getContext('2d', { alpha: true });
+let COLS = 0, ROWS = 0, CW = 10, CH = 17, W = 0, H = 0, FOCAL = 0, N = 0;
+let buf32 = null, img = null, pix = null;
+let cellE = null, cellRS = null, cellGS = null, cellBS = null;
+let glyphs = [], NRAMP = 0;
+let PXa, PYa, PZa, PRa, PGa, PBa, PTa, PFa, P0a;
+const OUT = [0, 0, 0];
+
+function makeGlyphs() {
+  const off = document.createElement('canvas');
+  off.width = CW; off.height = CH;
+  const o = off.getContext('2d', { willReadFrequently: true });
+  const chars = ['.', ',', ':', '-', '=', '+', '*', 'o', 'x', '8', '%', '#', '@'];
+  o.font = '700 ' + Math.round(CH * 0.82) + 'px Consolas,"DejaVu Sans Mono","Courier New",monospace';
+  o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff';
+  glyphs = chars.map(ch => {
+    o.clearRect(0, 0, CW, CH);
+    o.fillText(ch, CW / 2, CH / 2 + 1);
+    const d = o.getImageData(0, 0, CW, CH).data;
+    const list = [];
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (d[(y * CW + x) * 4 + 3] > 92) list.push(y * CW + x);
+    return Int32Array.from(list);
+  });
+  NRAMP = glyphs.length;
+}
+
+function setup() {
+  const vw = Math.max(320, window.innerWidth), vh = Math.max(320, window.innerHeight);
+  const mobile = vw < 680;
+  CW = mobile ? 7 : 9;
+  CH = Math.round(CW * (mobile ? 1.7 : 1.68));
+  COLS = Math.max(44, Math.min(200, Math.round(vw / CW)));
+  ROWS = Math.max(24, Math.round(COLS * (vh / vw) * (CW / CH)));
+  W = COLS * CW; H = ROWS * CH;
+  FOCAL = Math.min(H * 1.55, W * 2.75);   // keep the whole tree inside a portrait screen
+  canvas.width = W; canvas.height = H;
+  img = ctx.createImageData(W, H);
+  pix = img.data;
+  buf32 = new Uint32Array(pix.buffer);
+  const cells = COLS * ROWS;
+  cellE = new Float32Array(cells);
+  cellRS = new Float32Array(cells);
+  cellGS = new Float32Array(cells);
+  cellBS = new Float32Array(cells);
+  makeGlyphs();
+  resizeSnow();
+
+  const k = FOCAL / CAM;
+  const halfW = (W / 2) / k;
+  buildScene(clamp(halfW / 2.05, 0.5, 1));
+  N = PX.length;
+  PXa = Float32Array.from(PX); PYa = Float32Array.from(PY); PZa = Float32Array.from(PZ);
+  PRa = Float32Array.from(PR); PGa = Float32Array.from(PG); PBa = Float32Array.from(PB);
+  PTa = Uint8Array.from(PT); PFa = Float32Array.from(PF); P0a = Float32Array.from(P0);
+}
+
+function project(x, y, z, ca, sa) {
+  const rx = x * ca + z * sa;
+  const rz = -x * sa + z * ca;
+  const ct = Math.cos(TILT), st = Math.sin(TILT);
+  const yy = y * ct - rz * st;
+  const zz = y * st + rz * ct;
+  const k = FOCAL * ZOOM / (CAM - zz);
+  OUT[0] = W * 0.5 + rx * k;
+  OUT[1] = H * ANCHOR - yy * k;
+  OUT[2] = zz;
+  return OUT;
+}
+
+/* -------------------------------- fireworks ------------------------------- */
+const STAR = [
+  '   #   ',
+  '  ###  ',
+  '#######',
+  '  ###  ',
+  '   #   '
+];
+const bursts = [];
+const COLORS = [[255, 206, 120], [255, 170, 96], [150, 230, 200], [255, 226, 156], [180, 200, 255], [255, 146, 120]];
+function burst(gx, gy) {
+  const col = COLORS[(Math.random() * COLORS.length) | 0];
+  const n = 58 + ((Math.random() * 34) | 0);
+  const speed = 5 + Math.random() * 7;
+  const parts = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, s = speed * (0.35 + Math.random() * 0.75);
+    parts.push({ x: gx, y: gy, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.92, life: 1, decay: 0.55 + Math.random() * 0.55 });
+  }
+  bursts.push({ parts, col });
+}
+
+/* --------------------------------- snow ---------------------------------- */
+const snowC = document.getElementById('snow');
+const sctx = snowC.getContext('2d');
+let flakes = [];
+function resizeSnow() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  snowC.width = Math.floor(window.innerWidth * dpr);
+  snowC.height = Math.floor(window.innerHeight * dpr);
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const count = Math.round(clamp(window.innerWidth / 12, 60, 190));
+  flakes = [];
+  for (let i = 0; i < count; i++) {
+    const depth = Math.random();
+    flakes.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 0.5 + depth * 1.9,
+      vy: 8 + depth * 30,
+      drift: (Math.random() - 0.5) * 14,
+      ph: Math.random() * TAU,
+      a: 0.2 + depth * 0.55
+    });
+  }
+}
+
+/* ------------------------------- countdown -------------------------------- */
+const cd = { d: document.getElementById('cd-days'), h: document.getElementById('cd-hours'), m: document.getElementById('cd-min'), s: document.getElementById('cd-sec') };
+let target = (() => {
+  const now = new Date();
+  let y = now.getFullYear();
+  let t = new Date(y + 1, 0, 1, 0, 0, 0, 0);
+  if (now >= t) t = new Date(y + 2, 0, 1, 0, 0, 0, 0);
+  return t;
+})();
+let done = false;
+function tickCountdown() {
+  const now = Date.now();
+  let left = target.getTime() - now;
+  if (left <= 0) {
+    if (!done) { done = true; document.getElementById('cd-grid').innerHTML = '<p class="cd-done">С Новым годом!</p>'; }
+    return;
+  }
+  const s = Math.floor(left / 1000);
+  cd.d.textContent = String(Math.floor(s / 86400)).padStart(3, '0');
+  cd.h.textContent = String(Math.floor(s % 86400 / 3600)).padStart(2, '0');
+  cd.m.textContent = String(Math.floor(s % 3600 / 60)).padStart(2, '0');
+  cd.s.textContent = String(s % 60).padStart(2, '0');
+}
+
+/* ---------------------------------- loop ---------------------------------- */
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let start = 0, last = 0, frames = 0, fpsAt = 0;
+const fpsEl = document.getElementById('fps');
+let nextBurstAt = 2600;
+
+function render(t, dt) {
+  const a = reduce ? 0.35 : t * 0.22;
+  const ca = Math.cos(a), sa = Math.sin(a);
+  cellE.fill(0); cellRS.fill(0); cellGS.fill(0); cellBS.fill(0);
+  buf32.fill(0);
+
+  const build = reduce ? 1e9 : t;
+
+  for (let i = 0; i < N; i++) {
+    if (P0a[i] > build) continue;
+    const x = PXa[i], y = PYa[i], z = PZa[i];
+    const p = project(x, y, z, ca, sa);
+    const sx = p[0], sy = p[1], dep = p[2];
+    if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
+    const cell = ((sy / CH) | 0) * COLS + ((sx / CW) | 0);
+
+    const typ = PTa[i];
+    const fog = 0.3 + 0.7 * clamp((dep + 2.9) / 5.2, 0, 1);
+    let e;
+    if (typ === T_TREE) {
+      const hh = clamp((y - BASE) / TREE_H, 0, 1);
+      const front = clamp(dep * 0.85, -1, 1);       // smooth: front of the cone catches the light
+      e = 0.032 * (0.26 + 0.74 * Math.pow(hh, 1.1)) * (0.55 + 0.45 * front) * fog;
+    } else if (typ === T_GROUND) {
+      const d2 = x * x + z * z;
+      e = 0.02 * (0.1 + 0.62 * Math.exp(-d2 * 0.55)) * fog;
+    } else if (typ === T_GARLAND) {
+      e = 0.12 * (0.55 + 0.45 * Math.sin(PFa[i] - t * 3.6));
+    } else if (typ === T_BAUBLE) {
+      e = 0.3 * (0.72 + 0.32 * Math.sin(t * 2.1 + PFa[i]));
+    } else if (typ === T_STAR) {
+      e = 0.85 * (0.9 + 0.15 * Math.sin(t * 1.9));
+    } else if (typ === T_TRUNK) {
+      e = 0.013 * fog;
+    } else if (typ === T_GIFT) {
+      const d2 = x * x + z * z;
+      e = 0.09 * (0.45 + 0.55 * Math.exp(-d2 * 0.3)) * fog;
+    } else {
+      e = 0.24 * fog;                                // ribbon
+    }
+
+    cellE[cell] += e;
+    cellRS[cell] += PRa[i] * e;
+    cellGS[cell] += PGa[i] * e;
+    cellBS[cell] += PBa[i] * e;
+  }
+
+  /* fireworks live in grid space, in the sky band */
+  if (!reduce) {
+    if (t * 1000 > nextBurstAt) {
+      burst(COLS * (0.12 + Math.random() * 0.76), ROWS * (0.1 + Math.random() * 0.24));
+      nextBurstAt = t * 1000 + 5200 + Math.random() * 5200;
+    }
+    for (let b = bursts.length - 1; b >= 0; b--) {
+      const B = bursts[b];
+      let alive = false;
+      for (const pt of B.parts) {
+        pt.life -= dt * pt.decay * 0.6;
+        if (pt.life <= 0) continue;
+        alive = true;
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+        pt.vy += 5.2 * dt; pt.vx *= 1 - 0.55 * dt; pt.vy *= 1 - 0.55 * dt;
+        const gx = pt.x | 0, gy = pt.y | 0;
+        if (gx < 0 || gy < 0 || gx >= COLS || gy >= ROWS) continue;
+        const cell = gy * COLS + gx;
+        const fade = clamp(pt.life, 0, 1);
+        const e = 1.15 * fade * fade;
+        cellE[cell] += e;
+        cellRS[cell] += B.col[0] * e;
+        cellGS[cell] += B.col[1] * e;
+        cellBS[cell] += B.col[2] * e;
+      }
+      if (!alive) bursts.splice(b, 1);
+    }
+  }
+
+  /* the star on top: a crisp glyph shape so it reads at any grid size */
+  if (build > 4.2) {
+    const tip = projAt(0, BASE + TREE_H, 0, ca, sa);
+    const rows = STAR.length, cols = STAR[0].length;
+    const startRow = Math.round(tip[1] / CH) - rows;
+    const startCol = Math.round(tip[0] / CW) - (cols >> 1);
+    const pulse = 0.82 + 0.18 * Math.sin(t * 2.4);
+    for (let r = 0; r < rows; r++) {
+      const line = STAR[r];
+      for (let c = 0; c < cols; c++) {
+        if (line.charCodeAt(c) !== 35) continue;   // '#'
+        const col = startCol + c, row = startRow + r;
+        if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
+        const cell = row * COLS + col;
+        const e = 2.4 * pulse;
+        if (e > cellE[cell]) {
+          cellE[cell] = e;
+          cellRS[cell] = 255 * e;
+          cellGS[cell] = 242 * e;
+          cellBS[cell] = 196 * e;
+        }
+      }
+    }
+  }
+
+  /* tone-map accumulated light into glyph density + colour, then blit */
+  const cells = COLS * ROWS;
+  const gain = 1.55;
+  for (let c = 0; c < cells; c++) {
+    const E = cellE[c];
+    if (E < 0.03) continue;
+    let v = 1 - Math.exp(-E * gain);
+    if (v > 1) v = 1;
+    const inv = 1 / E;
+    const lit = 0.4 + 0.8 * v;
+    const r = Math.min(255, (cellRS[c] * inv * lit) | 0);
+    const g = Math.min(255, (cellGS[c] * inv * lit) | 0);
+    const b = Math.min(255, (cellBS[c] * inv * lit) | 0);
+    const gi = 1 + Math.min(NRAMP - 1, (v * (NRAMP - 1)) | 0);
+    const mask = glyphs[gi - 1];
+    const ox = (c % COLS) * CW, oy = ((c / COLS) | 0) * CH;
+    const color = (255 << 24) | (b << 16) | (g << 8) | r;
+    const base = oy * W + ox;
+    for (let k = 0; k < mask.length; k++) {
+      const m = mask[k];
+      const yy = (m / CW) | 0, xx = m - yy * CW;
+      buf32[base + yy * W + xx] = color;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  drawGlows(ca, sa, t);
+}
+
+/* soft light sources painted on top of the glyph buffer: tree halo, snow pool, star */
+function projAt(x, y, z, ca, sa) {
+  const q = project(x, y, z, ca, sa);
+  return [q[0], q[1], q[2]];
+}
+function drawGlows(ca, sa, t) {
+  const k = FOCAL * ZOOM / CAM;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  const body = projAt(0, BASE + TREE_H * 0.45, 0, ca, sa);
+  let g = ctx.createRadialGradient(body[0], body[1], k * 0.08, body[0], body[1], k * 1.2);
+  g.addColorStop(0, 'rgba(34,180,104,.2)');
+  g.addColorStop(.5, 'rgba(20,132,88,.1)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(body[0], body[1], k * 1.2, 0, TAU); ctx.fill();
+
+  const base = projAt(0, BASE, 0, ca, sa);
+  ctx.save();
+  ctx.translate(base[0], base[1]);
+  ctx.scale(1, 0.24);
+  g = ctx.createRadialGradient(0, 0, 0, 0, 0, k * 1.75);
+  g.addColorStop(0, 'rgba(255,172,84,.36)');
+  g.addColorStop(.45, 'rgba(255,138,58,.14)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, k * 1.75, 0, TAU); ctx.fill();
+  ctx.restore();
+
+  const star = projAt(0, BASE + TREE_H + 0.2, 0, ca, sa);
+  const pulse = 0.92 + 0.1 * Math.sin(t * 1.9);
+  g = ctx.createRadialGradient(star[0], star[1], 0, star[0], star[1], k * 0.66 * pulse);
+  g.addColorStop(0, 'rgba(255,247,200,.52)');
+  g.addColorStop(.22, 'rgba(255,226,142,.22)');
+  g.addColorStop(.62, 'rgba(255,186,92,.07)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(star[0], star[1], k * 0.66 * pulse, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawSnow(t, dt) {
+  sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  const h = window.innerHeight, w = window.innerWidth;
+  for (const f of flakes) {
+    if (!reduce) {
+      f.y += f.vy * dt;
+      f.x += (f.drift + Math.sin(t * 0.7 + f.ph) * 6) * dt;
+      if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+      if (f.x < -8) f.x = w + 8; else if (f.x > w + 8) f.x = -8;
+    }
+    sctx.beginPath();
+    sctx.fillStyle = 'rgba(238,246,248,' + f.a.toFixed(3) + ')';
+    sctx.arc(f.x, f.y, f.r, 0, TAU);
+    sctx.fill();
+  }
+}
+
+function loop(now) {
+  if (!start) { start = now; last = now; fpsAt = now; }
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt > 0.12) dt = 0.12;
+  const t = reduce ? 6 : (now - start) / 1000;
+  render(t, dt);
+  drawSnow(t, dt);
+  frames++;
+  if (now - fpsAt > 700) {
+    fpsEl.textContent = Math.round(frames * 1000 / (now - fpsAt)) + ' FPS';
+    frames = 0; fpsAt = now;
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------------------------------- boot ---------------------------------- */
+setup();
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+let rt = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(setup, 180);
+});
+
+window.addEventListener('pointerdown', e => {
+  if (reduce) return;
+  const gx = (e.clientX / window.innerWidth) * COLS;
+  const gy = (e.clientY / window.innerHeight) * ROWS;
+  if (gy < ROWS * 0.45) burst(gx, gy);
+});
+
+document.documentElement.dataset.ready = '1';
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

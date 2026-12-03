@@ -179,7 +179,7 @@ function add(x, y, z, r, g, b, typ, t0, phase) {
 }
 const treeR = h => {
   const frac = (h * TIERS) % 1;
-  return TREE_R * (1 - h) * (0.62 + 0.38 * (1 - frac));
+  return TREE_R * (1 - h) * (0.54 + 0.46 * (1 - frac));
 };
 function sphere(cx, cy, cz, rad, n, col, typ, t0) {
   for (let i = 0; i < n; i++) {
@@ -192,10 +192,8 @@ function sphere(cx, cy, cz, rad, n, col, typ, t0) {
 function buildScene(giftScale) {
   PX.length = PY.length = PZ.length = PR.length = PG.length = PB.length = PT.length = PF.length = P0.length = PK.length = 0;
   seed = 20261;
-  const gs = giftScale || 1;
-
   /* --- snow field, warm light pool around the tree --- */
-  for (let i = 0; i < 3000; i++) {
+  for (let i = 0; i < 2400; i++) {
     const rr = 3.3 * Math.sqrt(rnd()), a = rnd() * TAU;
     const sh = 150 + rnd() * 80;
     add(rr * Math.cos(a), BASE - 0.04 + rand(-0.03, 0.05), rr * Math.sin(a),
@@ -213,7 +211,7 @@ function buildScene(giftScale) {
     const u = rnd();
     const h = 1 - Math.pow(1 - u, 1 / 2.6);         // denser at the wide base
     const a = rnd() * TAU;
-    const shell = rnd() < 0.44;
+    const shell = rnd() < 0.52;
     const rr = shell ? rand(0.86, 1.0) : Math.sqrt(rnd()) * 0.94;
     const r = treeR(h) * rr;
     const k = rnd();
@@ -223,14 +221,14 @@ function buildScene(giftScale) {
   }
 
   /* --- warm garland spiral --- */
-  for (let i = 0; i < 4200; i++) {
-    const h = 0.05 + (i / 4199) * 0.83;
+  for (let i = 0; i < 4600; i++) {
+    const h = 0.05 + (i / 4599) * 0.83;
     const a = h * 6.6 * TAU;
-    const r = treeR(h) * (1.02 + rnd() * 0.09);
-    const warm = (i % 2) === 0;
-    add(r * Math.cos(a), BASE + h * TREE_H + rand(-0.03, 0.03), r * Math.sin(a),
-      warm ? 255 : 255, warm ? 208 : 104, warm ? 120 : 84,
-      T_GARLAND, 2.9 + (i / 4199) * 0.55, h * 46);
+    const r = treeR(h) * (1.06 + rnd() * 0.1);
+    const warm = rnd() < 0.62;
+    add(r * Math.cos(a), BASE + h * TREE_H + rand(-0.035, 0.035), r * Math.sin(a),
+      255, warm ? 208 : 92, warm ? 122 : 74,
+      T_GARLAND, 2.9 + (i / 4599) * 0.55, h * 46);
   }
 
   /* --- baubles --- */
@@ -241,37 +239,9 @@ function buildScene(giftScale) {
     sphere(r * Math.cos(a), BASE + h * TREE_H - 0.05, r * Math.sin(a), 0.11, 150, col, T_BAUBLE, 3.1 + rand(0, 1.3));
   }
 
-  /* --- five point star on top is drawn as a crisp glyph shape in render() --- */
+  /* --- five point star on top is drawn as a glowing vector star in render() --- */
 
-  /* --- gift boxes with ribbons, resting on the snow --- */
-  const gifts = [
-    [34, 1.62, 0.86, 0.6, 0.8, -16, [72, 102, 190], [255, 202, 96]],
-    [98, 1.78, 0.68, 0.5, 0.64, 18, [58, 152, 96], [238, 74, 68]],
-    [-58, 1.8, 0.74, 0.54, 0.7, 28, [206, 78, 72], [255, 214, 126]]
-  ];
-  for (const [deg, dist, sx, sy, sz, yaw, body, rib] of gifts) {
-    const ga = deg * Math.PI / 180, ya = yaw * Math.PI / 180;
-    const bx = Math.min(2.4, Math.max(1.14, dist * gs)) * Math.cos(ga), bz = Math.min(2.4, Math.max(1.14, dist * gs)) * Math.sin(ga), by = BASE + sy * gs / 2;
-    const c2 = Math.cos(ya), s2 = Math.sin(ya);
-    const w = sx * gs, hgt = sy * gs, dpt = sz * gs;
-    const areas = [hgt * dpt, hgt * dpt, w * dpt, w * dpt, w * hgt, w * hgt];
-    const sum = areas.reduce((m, n) => m + n, 0);
-    for (let i = 0; i < 3600; i++) {
-      let pick = rnd() * sum, face = 0;
-      while (face < 5 && (pick -= areas[face]) > 0) face++;
-      const axis = face >> 1, sign = (face & 1) ? 1 : -1;
-      let vx = rand(-0.5, 0.5) * w, vy = rand(-0.5, 0.5) * hgt, vz = rand(-0.5, 0.5) * dpt;
-      if (axis === 0) vx = sign * w / 2; else if (axis === 1) vy = sign * hgt / 2; else vz = sign * dpt / 2;
-      const ribW = 0.085 * (w + dpt);
-      const isRib = (Math.abs(vx) < ribW && axis !== 0) || (Math.abs(vz) < ribW && axis !== 2);
-      const col = isRib ? rib : body;
-      const sh = rand(0.88, 1.08);
-      const rx = vx * c2 + vz * s2, rz = -vx * s2 + vz * c2;
-      add(rx + bx, vy + by, rz + bz, col[0] * sh, col[1] * sh, col[2] * sh,
-        isRib ? T_RIBBON : T_GIFT, 5.0 + rnd() * 1.2);
-    }
-  }
-
+  /* --- presents are drawn as clean vector boxes on top of the glyphs --- */
 }
 
 /* --------------------------------- renderer ------------------------------- */
@@ -281,6 +251,7 @@ let COLS = 0, ROWS = 0, CW = 10, CH = 17, W = 0, H = 0, FOCAL = 0, N = 0;
 let buf32 = null, img = null, pix = null;
 let cellE = null, cellRS = null, cellGS = null, cellBS = null;
 let glyphs = [], NRAMP = 0;
+let AREA_K = 1;
 let PXa, PYa, PZa, PRa, PGa, PBa, PTa, PFa, P0a;
 const OUT = [0, 0, 0];
 
@@ -305,12 +276,12 @@ function makeGlyphs() {
 function setup() {
   const vw = Math.max(320, window.innerWidth), vh = Math.max(320, window.innerHeight);
   const mobile = vw < 680;
-  CW = mobile ? 7 : 9;
-  CH = Math.round(CW * (mobile ? 1.7 : 1.68));
+  CW = mobile ? 10 : 11;
+  CH = Math.round(CW * (mobile ? 1.7 : 1.64));
   COLS = Math.max(44, Math.min(200, Math.round(vw / CW)));
   ROWS = Math.max(24, Math.round(COLS * (vh / vw) * (CW / CH)));
   W = COLS * CW; H = ROWS * CH;
-  FOCAL = Math.min(H * 1.55, W * 2.75);   // keep the whole tree inside a portrait screen
+  FOCAL = Math.min(H * 1.55, W * 2.35);   // keep the whole tree inside a portrait screen
   canvas.width = W; canvas.height = H;
   img = ctx.createImageData(W, H);
   pix = img.data;
@@ -322,6 +293,7 @@ function setup() {
   cellBS = new Float32Array(cells);
   makeGlyphs();
   resizeSnow();
+  AREA_K = 135 / (CW * CH);      // equalise tone across grid densities
 
   const k = FOCAL / CAM;
   const halfW = (W / 2) / k;
@@ -346,13 +318,6 @@ function project(x, y, z, ca, sa) {
 }
 
 /* -------------------------------- fireworks ------------------------------- */
-const STAR = [
-  '   #   ',
-  '  ###  ',
-  '#######',
-  '  ###  ',
-  '   #   '
-];
 const bursts = [];
 const COLORS = [[255, 206, 120], [255, 170, 96], [150, 230, 200], [255, 226, 156], [180, 200, 255], [255, 146, 120]];
 function burst(gx, gy) {
@@ -444,12 +409,13 @@ function render(t, dt) {
     if (typ === T_TREE) {
       const hh = clamp((y - BASE) / TREE_H, 0, 1);
       const front = clamp(dep * 0.85, -1, 1);       // smooth: front of the cone catches the light
-      e = 0.032 * (0.26 + 0.74 * Math.pow(hh, 1.1)) * (0.55 + 0.45 * front) * fog;
+      const tierShade = 0.84 + 0.16 * Math.cos(TAU * ((hh * TIERS) % 1));
+      e = 0.036 * (0.26 + 0.74 * Math.pow(hh, 1.1)) * (0.55 + 0.45 * front) * fog * tierShade;
     } else if (typ === T_GROUND) {
       const d2 = x * x + z * z;
-      e = 0.02 * (0.1 + 0.62 * Math.exp(-d2 * 0.55)) * fog;
+      e = 0.011 * (0.08 + 0.55 * Math.exp(-d2 * 0.6)) * fog;
     } else if (typ === T_GARLAND) {
-      e = 0.12 * (0.55 + 0.45 * Math.sin(PFa[i] - t * 3.6));
+      e = 0.15 * (0.55 + 0.45 * Math.sin(PFa[i] - t * 3.6));
     } else if (typ === T_BAUBLE) {
       e = 0.3 * (0.72 + 0.32 * Math.sin(t * 2.1 + PFa[i]));
     } else if (typ === T_STAR) {
@@ -458,15 +424,15 @@ function render(t, dt) {
       e = 0.013 * fog;
     } else if (typ === T_GIFT) {
       const d2 = x * x + z * z;
-      e = 0.09 * (0.45 + 0.55 * Math.exp(-d2 * 0.3)) * fog;
+      e = 0.14 * (0.45 + 0.55 * Math.exp(-d2 * 0.3)) * fog;
     } else {
-      e = 0.24 * fog;                                // ribbon
+      e = 0.3 * fog;                                 // ribbon
     }
 
-    cellE[cell] += e;
-    cellRS[cell] += PRa[i] * e;
-    cellGS[cell] += PGa[i] * e;
-    cellBS[cell] += PBa[i] * e;
+    cellE[cell] += e * AREA_K;
+    cellRS[cell] += PRa[i] * e * AREA_K;
+    cellGS[cell] += PGa[i] * e * AREA_K;
+    cellBS[cell] += PBa[i] * e * AREA_K;
   }
 
   /* fireworks live in grid space, in the sky band */
@@ -498,31 +464,6 @@ function render(t, dt) {
     }
   }
 
-  /* the star on top: a crisp glyph shape so it reads at any grid size */
-  if (build > 4.2) {
-    const tip = projAt(0, BASE + TREE_H, 0, ca, sa);
-    const rows = STAR.length, cols = STAR[0].length;
-    const startRow = Math.round(tip[1] / CH) - rows;
-    const startCol = Math.round(tip[0] / CW) - (cols >> 1);
-    const pulse = 0.82 + 0.18 * Math.sin(t * 2.4);
-    for (let r = 0; r < rows; r++) {
-      const line = STAR[r];
-      for (let c = 0; c < cols; c++) {
-        if (line.charCodeAt(c) !== 35) continue;   // '#'
-        const col = startCol + c, row = startRow + r;
-        if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
-        const cell = row * COLS + col;
-        const e = 2.4 * pulse;
-        if (e > cellE[cell]) {
-          cellE[cell] = e;
-          cellRS[cell] = 255 * e;
-          cellGS[cell] = 242 * e;
-          cellBS[cell] = 196 * e;
-        }
-      }
-    }
-  }
-
   /* tone-map accumulated light into glyph density + colour, then blit */
   const cells = COLS * ROWS;
   const gain = 1.55;
@@ -548,7 +489,223 @@ function render(t, dt) {
     }
   }
   ctx.putImageData(img, 0, 0);
+
+  /* the star on top: a real glowing star, the light source of the whole scene */
+  if (t > 3.8) {
+    const tip = projAt(0, BASE + TREE_H + 0.32, 0, ca, sa);
+    const kk = FOCAL * ZOOM / CAM;
+    drawStar(tip[0], tip[1], clamp(kk * 0.2, 9, 34), t);
+  }
+
+  /* sleigh with a reindeer, circling behind the tree: destination-over hides it behind glyphs */
+  if (t > 5.5) {
+    const ang = t * 0.3;
+    const px = W * 0.5 + Math.cos(ang) * W * 0.3;
+    const py = H * 0.31 + Math.sin(ang * 2) * H * 0.03;
+    const s = clamp(W / 400, 1.3, 2.5);
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-over';
+    drawSleigh(px, py, s, Math.sin(ang) > 0 ? -1 : 1, Math.cos(ang) * 0.08);
+    ctx.restore();
+  }
+
+  drawGifts(ca, sa);
   drawGlows(ca, sa, t);
+}
+
+/* a five point star with a halo, drawn as light rather than glyphs */
+function drawStar(px, py, r, t) {
+  const pulse = 0.92 + 0.08 * Math.sin(t * 2.2);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  let g = ctx.createRadialGradient(px, py, 0, px, py, r * 4.2 * pulse);
+  g.addColorStop(0, 'rgba(255,248,214,.55)');
+  g.addColorStop(.18, 'rgba(255,228,152,.26)');
+  g.addColorStop(.52, 'rgba(255,196,104,.08)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(px, py, r * 4.2 * pulse, 0, TAU); ctx.fill();
+
+  /* long thin rays */
+  ctx.strokeStyle = 'rgba(255,244,200,.28)';
+  ctx.lineWidth = Math.max(1, r * 0.06);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 4 + 0.2;
+    const len = r * (i % 2 ? 2.2 : 3.2);
+    ctx.beginPath();
+    ctx.moveTo(px - Math.cos(a) * len, py - Math.sin(a) * len);
+    ctx.lineTo(px + Math.cos(a) * len, py + Math.sin(a) * len);
+    ctx.stroke();
+  }
+
+  /* the star itself */
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const rr = (i % 2 ? 0.44 : 1) * r * pulse;
+    const x = px + Math.cos(a) * rr, y = py + Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.shadowColor = 'rgba(255,224,150,.95)';
+  ctx.shadowBlur = r * 1.1;
+  ctx.fillStyle = 'rgba(255,250,226,.98)';
+  ctx.fill();
+  ctx.restore();
+}
+
+/* presents at the foot of the tree: clean lit boxes with ribbons */
+function drawGifts(ca, sa) {
+  const specs = COLS < 70
+    ? [[-135, 1.2, 0.52, 0.42, '78,102,196', '104,128,216', '255,203,98'],
+       [30, 1.2, 0.44, 0.36, '200,76,70', '226,104,96', '255,214,126']]
+    : [[-42, 1.55, 0.56, 0.44, '78,102,196', '104,128,216', '255,203,98'],
+       [40, 1.6, 0.48, 0.38, '60,150,104', '82,176,128', '244,74,68'],
+       [168, 1.6, 0.44, 0.34, '200,76,70', '226,104,96', '255,214,126']];
+  for (const [deg, dist, wu, hu, front, top, rib] of specs) {
+    const a = deg * Math.PI / 180;
+    /* presents stay put in view space so all of them always read */
+    const p = projAt(Math.cos(a) * dist, BASE, Math.sin(a) * dist, 1, 0);
+    const k = FOCAL * ZOOM / CAM;
+    const w = wu * k, h = hu * k, d = w * 0.34;
+    drawGift(p[0], p[1], w, h, d, front, top, rib);
+  }
+}
+
+function drawGift(px, py, w, h, d, front, top, rib) {
+  const x0 = px - w / 2, x1 = px + w / 2, y1 = py, y0 = py - h;
+  ctx.save();
+  ctx.shadowColor = 'rgba(255,186,116,.4)';
+  ctx.shadowBlur = 10;
+
+  /* soft shadow on the snow */
+  ctx.fillStyle = 'rgba(4,10,14,.5)';
+  ctx.beginPath();
+  ctx.ellipse(px + d * 0.35, y1 + h * 0.05, w * 0.6, h * 0.15, 0, 0, TAU);
+  ctx.fill();
+
+  /* top face */
+  ctx.fillStyle = 'rgb(' + top + ')';
+  ctx.beginPath();
+  ctx.moveTo(x0, y0); ctx.lineTo(x0 + d, y0 - d * 0.62);
+  ctx.lineTo(x1 + d, y0 - d * 0.62); ctx.lineTo(x1, y0);
+  ctx.closePath(); ctx.fill();
+
+  /* right face */
+  ctx.fillStyle = 'rgba(' + front + ',.8)';
+  ctx.beginPath();
+  ctx.moveTo(x1, y0); ctx.lineTo(x1 + d, y0 - d * 0.62);
+  ctx.lineTo(x1 + d, y1 - d * 0.62); ctx.lineTo(x1, y1);
+  ctx.closePath(); ctx.fill();
+
+  /* front face */
+  ctx.fillStyle = 'rgb(' + front + ')';
+  ctx.fillRect(x0, y0, w, h);
+
+  /* ribbon: front band, top band, bow */
+  ctx.fillStyle = 'rgb(' + rib + ')';
+  ctx.fillRect(px - w * 0.085, y0, w * 0.17, h);
+  ctx.beginPath();
+  ctx.moveTo(px - w * 0.085, y0); ctx.lineTo(px - w * 0.085 + d, y0 - d * 0.62);
+  ctx.lineTo(px + w * 0.085 + d, y0 - d * 0.62); ctx.lineTo(px + w * 0.085, y0);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(px + d * 0.5, y0 - d * 0.62, w * 0.09, h * 0.08, -0.5, 0, TAU);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/* Santa's sleigh silhouette: reindeer in front, sleigh, sack — warm and glowing */
+function drawSleigh(x, y, s, flip, tilt) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  ctx.scale(flip * s, s);
+  ctx.translate(-65, -26);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(255,196,120,.95)';
+
+  /* sparkle trail behind the sleigh */
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(255,226,170,.9)';
+  for (let i = 0; i < 6; i++) {
+    ctx.globalAlpha = 0.3 * (1 - i / 6);
+    ctx.beginPath();
+    ctx.arc(-8 - i * 10, 30 + Math.sin(i * 1.6) * 5, 1.9 - i * 0.18, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  /* sleigh body */
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = 'rgba(255,198,124,.95)';
+  ctx.beginPath();
+  ctx.moveTo(14, 44); ctx.lineTo(14, 30);
+  ctx.quadraticCurveTo(16, 24, 26, 24);
+  ctx.lineTo(38, 24);
+  ctx.quadraticCurveTo(45, 26, 45, 34);
+  ctx.lineTo(45, 44);
+  ctx.closePath(); ctx.fill();
+
+  /* runner and posts */
+  ctx.strokeStyle = 'rgba(255,238,206,.95)';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(10, 46); ctx.lineTo(44, 46);
+  ctx.quadraticCurveTo(50, 46, 47, 39);
+  ctx.stroke();
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(19, 44); ctx.lineTo(19, 46);
+  ctx.moveTo(39, 44); ctx.lineTo(39, 46);
+  ctx.stroke();
+
+  /* sack behind santa */
+  ctx.fillStyle = 'rgba(255,214,150,.8)';
+  ctx.beginPath(); ctx.ellipse(18, 32, 7, 8, 0.15, 0, TAU); ctx.fill();
+
+  /* santa: body, head, hat */
+  ctx.fillStyle = 'rgba(255,246,220,.98)';
+  ctx.beginPath(); ctx.ellipse(32, 21, 5.6, 6.6, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(33, 12.5, 4.2, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(28.5, 9.5); ctx.lineTo(37.5, 9.5); ctx.lineTo(33, 2.5); ctx.closePath(); ctx.fill();
+
+  /* reindeer, facing the direction of travel */
+  const drawDeer = () => {
+    ctx.beginPath(); ctx.ellipse(74, 28, 20, 6.6, -0.03, 0, TAU); ctx.fill();          // body
+    ctx.beginPath();
+    ctx.moveTo(88, 26); ctx.lineTo(96, 13); ctx.lineTo(103, 15); ctx.lineTo(93, 30);
+    ctx.closePath(); ctx.fill();                                                       // neck
+    ctx.beginPath(); ctx.ellipse(100, 12, 6.6, 4.2, -0.18, 0, TAU); ctx.fill();        // head
+    ctx.beginPath(); ctx.ellipse(106, 13.2, 3.6, 2.4, 0.1, 0, TAU); ctx.fill();        // muzzle
+    ctx.beginPath(); ctx.moveTo(93, 6); ctx.lineTo(89, 1); ctx.lineTo(96, 7); ctx.closePath(); ctx.fill(); // ear
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(97, 6); ctx.lineTo(93, -6);
+    ctx.moveTo(95, 1); ctx.lineTo(88, -3);
+    ctx.moveTo(103, 6); ctx.lineTo(106, -6);
+    ctx.moveTo(105, 1); ctx.lineTo(112, -3);
+    ctx.stroke();
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(60, 33); ctx.lineTo(58, 46);
+    ctx.moveTo(67, 33); ctx.lineTo(66, 46);
+    ctx.moveTo(84, 33); ctx.lineTo(86, 46);
+    ctx.moveTo(90, 32); ctx.lineTo(92, 46);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(55, 25); ctx.lineTo(48, 33); ctx.lineTo(56, 32); ctx.closePath(); ctx.fill(); // tail
+  };
+  drawDeer();
+
+  /* reins from santa to the reindeer */
+  ctx.strokeStyle = 'rgba(255,240,208,.7)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(38, 22); ctx.quadraticCurveTo(60, 16, 92, 20); ctx.stroke();
+
+  ctx.restore();
 }
 
 /* soft light sources painted on top of the glyph buffer: tree halo, snow pool, star */
@@ -581,7 +738,7 @@ function drawGlows(ca, sa, t) {
   ctx.beginPath(); ctx.arc(0, 0, k * 1.75, 0, TAU); ctx.fill();
   ctx.restore();
 
-  const star = projAt(0, BASE + TREE_H + 0.2, 0, ca, sa);
+  const star = projAt(0, BASE + TREE_H + 0.32, 0, ca, sa);
   const pulse = 0.92 + 0.1 * Math.sin(t * 1.9);
   g = ctx.createRadialGradient(star[0], star[1], 0, star[0], star[1], k * 0.66 * pulse);
   g.addColorStop(0, 'rgba(255,247,200,.52)');

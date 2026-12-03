@@ -179,7 +179,7 @@ function add(x, y, z, r, g, b, typ, t0, phase) {
 }
 const treeR = h => {
   const frac = (h * TIERS) % 1;
-  return TREE_R * (1 - h) * (0.54 + 0.46 * (1 - frac));
+  return TREE_R * (1 - h) * (0.82 + 0.18 * (1 - frac));
 };
 function sphere(cx, cy, cz, rad, n, col, typ, t0) {
   for (let i = 0; i < n; i++) {
@@ -207,7 +207,7 @@ function buildScene(giftScale) {
   }
 
   /* --- tree: filled cone, denser towards the silhouette --- */
-  for (let i = 0; i < 34000; i++) {
+  for (let i = 0; i < 46000; i++) {
     const u = rnd();
     const h = 1 - Math.pow(1 - u, 1 / 2.6);         // denser at the wide base
     const a = rnd() * TAU;
@@ -241,7 +241,34 @@ function buildScene(giftScale) {
 
   /* --- five point star on top is drawn as a glowing vector star in render() --- */
 
-  /* --- presents are drawn as clean vector boxes on top of the glyphs --- */
+  /* --- presents at the foot of the tree --- */
+  const giftSpec = COLS < 70
+    ? [[-148, 1.16, 0.62, 0.46, 0.56, 16, [72, 102, 190], [255, 202, 96]],
+       [34, 1.16, 0.54, 0.4, 0.48, -20, [206, 78, 72], [255, 214, 126]]]
+    : [[-44, 1.32, 0.44, 0.32, 0.4, -16, [72, 102, 190], [255, 202, 96]],
+       [36, 1.36, 0.38, 0.28, 0.34, 18, [60, 150, 104], [238, 74, 68]],
+       [174, 1.36, 0.34, 0.26, 0.32, 28, [206, 78, 72], [255, 214, 126]]];
+  for (const [deg, dist, sx, sy, sz, yaw, body, rib] of giftSpec) {
+    const ga = deg * Math.PI / 180, ya = yaw * Math.PI / 180;
+    const bx = dist * Math.cos(ga), bz = dist * Math.sin(ga), by = BASE + sy / 2;
+    const c2 = Math.cos(ya), s2 = Math.sin(ya);
+    const areas = [sy * sz, sy * sz, sx * sz, sx * sz, sx * sy, sx * sy];
+    const sum = areas.reduce((m, n) => m + n, 0);
+    for (let i = 0; i < 2200; i++) {
+      let pick = rnd() * sum, face = 0;
+      while (face < 5 && (pick -= areas[face]) > 0) face++;
+      const axis = face >> 1, sign = (face & 1) ? 1 : -1;
+      let vx = rand(-0.5, 0.5) * sx, vy = rand(-0.5, 0.5) * sy, vz = rand(-0.5, 0.5) * sz;
+      if (axis === 0) vx = sign * sx / 2; else if (axis === 1) vy = sign * sy / 2; else vz = sign * sz / 2;
+      const ribW = 0.09 * (sx + sz);
+      const isRib = (Math.abs(vx) < ribW && axis !== 0) || (Math.abs(vz) < ribW && axis !== 2);
+      const col = isRib ? rib : body;
+      const sh = rand(0.9, 1.08);
+      const rx = vx * c2 + vz * s2, rz = -vx * s2 + vz * c2;
+      add(rx + bx, vy + by, rz + bz, col[0] * sh, col[1] * sh, col[2] * sh,
+        isRib ? T_RIBBON : T_GIFT, 5.0 + rnd() * 1.2);
+    }
+  }
 }
 
 /* --------------------------------- renderer ------------------------------- */
@@ -276,8 +303,8 @@ function makeGlyphs() {
 function setup() {
   const vw = Math.max(320, window.innerWidth), vh = Math.max(320, window.innerHeight);
   const mobile = vw < 680;
-  CW = mobile ? 10 : 11;
-  CH = Math.round(CW * (mobile ? 1.7 : 1.64));
+  CW = mobile ? 10 : 10;
+  CH = Math.round(CW * (mobile ? 1.7 : 1.68));
   COLS = Math.max(44, Math.min(200, Math.round(vw / CW)));
   ROWS = Math.max(24, Math.round(COLS * (vh / vw) * (CW / CH)));
   W = COLS * CW; H = ROWS * CH;
@@ -409,7 +436,7 @@ function render(t, dt) {
     if (typ === T_TREE) {
       const hh = clamp((y - BASE) / TREE_H, 0, 1);
       const front = clamp(dep * 0.85, -1, 1);       // smooth: front of the cone catches the light
-      const tierShade = 0.84 + 0.16 * Math.cos(TAU * ((hh * TIERS) % 1));
+      const tierShade = 0.9 + 0.1 * Math.cos(TAU * ((hh * TIERS) % 1));
       e = 0.036 * (0.26 + 0.74 * Math.pow(hh, 1.1)) * (0.55 + 0.45 * front) * fog * tierShade;
     } else if (typ === T_GROUND) {
       const d2 = x * x + z * z;
@@ -424,9 +451,9 @@ function render(t, dt) {
       e = 0.013 * fog;
     } else if (typ === T_GIFT) {
       const d2 = x * x + z * z;
-      e = 0.14 * (0.45 + 0.55 * Math.exp(-d2 * 0.3)) * fog;
+      e = 0.12 * (0.45 + 0.55 * Math.exp(-d2 * 0.3)) * fog;
     } else {
-      e = 0.3 * fog;                                 // ribbon
+      e = 0.28 * fog;                                // ribbon
     }
 
     cellE[cell] += e * AREA_K;
@@ -464,6 +491,9 @@ function render(t, dt) {
     }
   }
 
+  /* ASCII star, presents and the flying sleigh: all drawn as glyphs */
+  if (build > 3.8) drawStarCells(t, ca, sa);
+
   /* tone-map accumulated light into glyph density + colour, then blit */
   const cells = COLS * ROWS;
   const gain = 1.55;
@@ -489,223 +519,144 @@ function render(t, dt) {
     }
   }
   ctx.putImageData(img, 0, 0);
-
-  /* the star on top: a real glowing star, the light source of the whole scene */
-  if (t > 3.8) {
-    const tip = projAt(0, BASE + TREE_H + 0.32, 0, ca, sa);
-    const kk = FOCAL * ZOOM / CAM;
-    drawStar(tip[0], tip[1], clamp(kk * 0.2, 9, 34), t);
-  }
-
-  /* sleigh with a reindeer, circling behind the tree: destination-over hides it behind glyphs */
-  if (t > 5.5) {
-    const ang = t * 0.3;
-    const px = W * 0.5 + Math.cos(ang) * W * 0.3;
-    const py = H * 0.31 + Math.sin(ang * 2) * H * 0.03;
-    const s = clamp(W / 400, 1.3, 2.5);
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-over';
-    drawSleigh(px, py, s, Math.sin(ang) > 0 ? -1 : 1, Math.cos(ang) * 0.08);
-    ctx.restore();
-  }
-
-  drawGifts(ca, sa);
   drawGlows(ca, sa, t);
 }
 
-/* a five point star with a halo, drawn as light rather than glyphs */
-function drawStar(px, py, r, t) {
-  const pulse = 0.92 + 0.08 * Math.sin(t * 2.2);
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
+/* ------------- ASCII sprites: everything on the page stays glyphs ------------- */
+const artC = document.createElement('canvas');
+const artCtx = artC.getContext('2d', { willReadFrequently: true });
 
-  let g = ctx.createRadialGradient(px, py, 0, px, py, r * 4.2 * pulse);
-  g.addColorStop(0, 'rgba(255,248,214,.55)');
-  g.addColorStop(.18, 'rgba(255,228,152,.26)');
-  g.addColorStop(.52, 'rgba(255,196,104,.08)');
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(px, py, r * 4.2 * pulse, 0, TAU); ctx.fill();
-
-  /* long thin rays */
-  ctx.strokeStyle = 'rgba(255,244,200,.28)';
-  ctx.lineWidth = Math.max(1, r * 0.06);
-  for (let i = 0; i < 4; i++) {
-    const a = i * Math.PI / 4 + 0.2;
-    const len = r * (i % 2 ? 2.2 : 3.2);
-    ctx.beginPath();
-    ctx.moveTo(px - Math.cos(a) * len, py - Math.sin(a) * len);
-    ctx.lineTo(px + Math.cos(a) * len, py + Math.sin(a) * len);
-    ctx.stroke();
-  }
-
-  /* the star itself */
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 5;
-    const rr = (i % 2 ? 0.44 : 1) * r * pulse;
-    const x = px + Math.cos(a) * rr, y = py + Math.sin(a) * rr;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.shadowColor = 'rgba(255,224,150,.95)';
-  ctx.shadowBlur = r * 1.1;
-  ctx.fillStyle = 'rgba(255,250,226,.98)';
-  ctx.fill();
-  ctx.restore();
-}
-
-/* presents at the foot of the tree: clean lit boxes with ribbons */
-function drawGifts(ca, sa) {
-  const specs = COLS < 70
-    ? [[-135, 1.2, 0.52, 0.42, '78,102,196', '104,128,216', '255,203,98'],
-       [30, 1.2, 0.44, 0.36, '200,76,70', '226,104,96', '255,214,126']]
-    : [[-42, 1.55, 0.56, 0.44, '78,102,196', '104,128,216', '255,203,98'],
-       [40, 1.6, 0.48, 0.38, '60,150,104', '82,176,128', '244,74,68'],
-       [168, 1.6, 0.44, 0.34, '200,76,70', '226,104,96', '255,214,126']];
-  for (const [deg, dist, wu, hu, front, top, rib] of specs) {
-    const a = deg * Math.PI / 180;
-    /* presents stay put in view space so all of them always read */
-    const p = projAt(Math.cos(a) * dist, BASE, Math.sin(a) * dist, 1, 0);
-    const k = FOCAL * ZOOM / CAM;
-    const w = wu * k, h = hu * k, d = w * 0.34;
-    drawGift(p[0], p[1], w, h, d, front, top, rib);
+/* rasterise a shape into glyph cells: coverage becomes character density */
+function artToCells(artFn, colsW, rowsH, screenX, screenY, gain, behindTree) {
+  const pw = Math.max(8, colsW * CW), ph = Math.max(8, rowsH * CH);
+  if (artC.width !== pw || artC.height !== ph) { artC.width = pw; artC.height = ph; }
+  artCtx.setTransform(1, 0, 0, 1, 0, 0);
+  artCtx.clearRect(0, 0, pw, ph);
+  artCtx.save();
+  artFn(artCtx, pw, ph);
+  artCtx.restore();
+  const d = artCtx.getImageData(0, 0, pw, ph).data;
+  const c0 = Math.round(screenX / CW), r0 = Math.round(screenY / CH);
+  for (let cy = 0; cy < rowsH; cy++) {
+    for (let cx = 0; cx < colsW; cx++) {
+      let cov = 0, sr = 0, sg = 0, sb = 0, n = 0;
+      for (let kx = 1; kx <= 3; kx++) for (let ky = 1; ky <= 3; ky++) {
+        const px = (cx * CW + CW * (kx / 4)) | 0;
+        const py = (cy * CH + CH * (ky / 4)) | 0;
+        const i = (py * pw + px) * 4;
+        const al = d[i + 3] / 255;
+        if (al > 0.04) { cov += al; sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; n++; }
+      }
+      if (!n) continue;
+      const col = c0 + cx, row = r0 + cy;
+      if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
+      const c = row * COLS + col;
+      if (behindTree && cellE[c] > 0.45) continue;
+      const e = (0.3 + 1.7 * (cov / 9)) * gain;
+      const r = sr / n, g = sg / n, b = sb / n;
+      cellE[c] += e;
+      cellRS[c] += r * e; cellGS[c] += g * e; cellBS[c] += b * e;
+    }
   }
 }
 
-function drawGift(px, py, w, h, d, front, top, rib) {
-  const x0 = px - w / 2, x1 = px + w / 2, y1 = py, y0 = py - h;
-  ctx.save();
-  ctx.shadowColor = 'rgba(255,186,116,.4)';
-  ctx.shadowBlur = 10;
+/* santa's sleigh with a reindeer, in local units 132 x 54 */
+function sleighArt(g) {
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  const cream = 'rgb(255,244,214)';
+  const amber = 'rgb(255,204,138)';
+  const deep = 'rgb(250,176,96)';
 
-  /* soft shadow on the snow */
-  ctx.fillStyle = 'rgba(4,10,14,.5)';
-  ctx.beginPath();
-  ctx.ellipse(px + d * 0.35, y1 + h * 0.05, w * 0.6, h * 0.15, 0, 0, TAU);
-  ctx.fill();
+  g.fillStyle = deep;
+  g.beginPath();
+  g.moveTo(14, 44); g.lineTo(14, 30);
+  g.quadraticCurveTo(16, 24, 26, 24);
+  g.lineTo(38, 24);
+  g.quadraticCurveTo(45, 26, 45, 34);
+  g.lineTo(45, 44);
+  g.closePath(); g.fill();
 
-  /* top face */
-  ctx.fillStyle = 'rgb(' + top + ')';
-  ctx.beginPath();
-  ctx.moveTo(x0, y0); ctx.lineTo(x0 + d, y0 - d * 0.62);
-  ctx.lineTo(x1 + d, y0 - d * 0.62); ctx.lineTo(x1, y0);
-  ctx.closePath(); ctx.fill();
+  g.strokeStyle = cream;
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(10, 46); g.lineTo(44, 46);
+  g.quadraticCurveTo(50, 46, 47, 39);
+  g.stroke();
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(19, 44); g.lineTo(19, 46);
+  g.moveTo(39, 44); g.lineTo(39, 46);
+  g.stroke();
 
-  /* right face */
-  ctx.fillStyle = 'rgba(' + front + ',.8)';
-  ctx.beginPath();
-  ctx.moveTo(x1, y0); ctx.lineTo(x1 + d, y0 - d * 0.62);
-  ctx.lineTo(x1 + d, y1 - d * 0.62); ctx.lineTo(x1, y1);
-  ctx.closePath(); ctx.fill();
+  g.fillStyle = amber;
+  g.beginPath(); g.ellipse(18, 32, 7, 8, 0.15, 0, TAU); g.fill();
 
-  /* front face */
-  ctx.fillStyle = 'rgb(' + front + ')';
-  ctx.fillRect(x0, y0, w, h);
+  g.fillStyle = cream;
+  g.beginPath(); g.ellipse(32, 21, 5.6, 6.6, 0, 0, TAU); g.fill();
+  g.beginPath(); g.arc(33, 12.5, 4.4, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(28.5, 9.5); g.lineTo(37.5, 9.5); g.lineTo(33, 2.5); g.closePath(); g.fill();
 
-  /* ribbon: front band, top band, bow */
-  ctx.fillStyle = 'rgb(' + rib + ')';
-  ctx.fillRect(px - w * 0.085, y0, w * 0.17, h);
-  ctx.beginPath();
-  ctx.moveTo(px - w * 0.085, y0); ctx.lineTo(px - w * 0.085 + d, y0 - d * 0.62);
-  ctx.lineTo(px + w * 0.085 + d, y0 - d * 0.62); ctx.lineTo(px + w * 0.085, y0);
-  ctx.closePath(); ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(px + d * 0.5, y0 - d * 0.62, w * 0.09, h * 0.08, -0.5, 0, TAU);
-  ctx.fill();
+  /* reindeer */
+  g.fillStyle = cream;
+  g.beginPath(); g.ellipse(74, 28, 20, 6.6, -0.03, 0, TAU); g.fill();
+  g.beginPath();
+  g.moveTo(88, 26); g.lineTo(96, 13); g.lineTo(103, 15); g.lineTo(93, 30);
+  g.closePath(); g.fill();
+  g.beginPath(); g.ellipse(100, 12, 6.6, 4.2, -0.18, 0, TAU); g.fill();
+  g.beginPath(); g.ellipse(106, 13.2, 3.8, 2.6, 0.1, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(93, 6); g.lineTo(89, 1); g.lineTo(96, 7); g.closePath(); g.fill();
+  g.strokeStyle = cream;
+  g.lineWidth = 2.4;
+  g.beginPath();
+  g.moveTo(97, 6); g.lineTo(93, -6);
+  g.moveTo(95, 1); g.lineTo(88, -3);
+  g.moveTo(103, 6); g.lineTo(106, -6);
+  g.moveTo(105, 1); g.lineTo(112, -3);
+  g.stroke();
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(60, 33); g.lineTo(58, 47);
+  g.moveTo(67, 33); g.lineTo(66, 47);
+  g.moveTo(84, 33); g.lineTo(86, 47);
+  g.moveTo(90, 32); g.lineTo(92, 47);
+  g.stroke();
+  g.beginPath(); g.moveTo(55, 25); g.lineTo(47, 33); g.lineTo(56, 32); g.closePath(); g.fill();
 
-  ctx.restore();
+  g.strokeStyle = 'rgba(255,240,208,.85)';
+  g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(38, 22); g.quadraticCurveTo(60, 16, 92, 20); g.stroke();
 }
 
-/* Santa's sleigh silhouette: reindeer in front, sleigh, sack — warm and glowing */
-function drawSleigh(x, y, s, flip, tilt) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-  ctx.scale(flip * s, s);
-  ctx.translate(-65, -26);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.shadowColor = 'rgba(255,196,120,.95)';
-
-  /* sparkle trail behind the sleigh */
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = 'rgba(255,226,170,.9)';
-  for (let i = 0; i < 6; i++) {
-    ctx.globalAlpha = 0.3 * (1 - i / 6);
-    ctx.beginPath();
-    ctx.arc(-8 - i * 10, 30 + Math.sin(i * 1.6) * 5, 1.9 - i * 0.18, 0, TAU);
-    ctx.fill();
+/* the star on top, as a glyph diamond with a warm halo */
+const STAR_ART = [
+  '   #   ',
+  '  ###  ',
+  '#######',
+  '  ###  ',
+  '   #   '
+];
+function drawStarCells(t, ca, sa) {
+  const tip = projAt(0, BASE + TREE_H, 0, ca, sa);
+  const rows = STAR_ART.length, cols = STAR_ART[0].length;
+  const r0 = Math.round(tip[1] / CH) - rows;
+  const c0 = Math.round(tip[0] / CW) - (cols >> 1);
+  const pulse = 0.86 + 0.14 * Math.sin(t * 2.4);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (STAR_ART[r].charCodeAt(c) !== 35) continue;
+      const col = c0 + c, row = r0 + r;
+      if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
+      const cell = row * COLS + col;
+      const e = 2.6 * pulse;
+      if (e > cellE[cell]) {
+        cellE[cell] = e;
+        cellRS[cell] = 255 * e;
+        cellGS[cell] = 240 * e;
+        cellBS[cell] = 190 * e;
+      }
+    }
   }
-  ctx.globalAlpha = 1;
-
-  /* sleigh body */
-  ctx.shadowBlur = 14;
-  ctx.fillStyle = 'rgba(255,198,124,.95)';
-  ctx.beginPath();
-  ctx.moveTo(14, 44); ctx.lineTo(14, 30);
-  ctx.quadraticCurveTo(16, 24, 26, 24);
-  ctx.lineTo(38, 24);
-  ctx.quadraticCurveTo(45, 26, 45, 34);
-  ctx.lineTo(45, 44);
-  ctx.closePath(); ctx.fill();
-
-  /* runner and posts */
-  ctx.strokeStyle = 'rgba(255,238,206,.95)';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.moveTo(10, 46); ctx.lineTo(44, 46);
-  ctx.quadraticCurveTo(50, 46, 47, 39);
-  ctx.stroke();
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(19, 44); ctx.lineTo(19, 46);
-  ctx.moveTo(39, 44); ctx.lineTo(39, 46);
-  ctx.stroke();
-
-  /* sack behind santa */
-  ctx.fillStyle = 'rgba(255,214,150,.8)';
-  ctx.beginPath(); ctx.ellipse(18, 32, 7, 8, 0.15, 0, TAU); ctx.fill();
-
-  /* santa: body, head, hat */
-  ctx.fillStyle = 'rgba(255,246,220,.98)';
-  ctx.beginPath(); ctx.ellipse(32, 21, 5.6, 6.6, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(33, 12.5, 4.2, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(28.5, 9.5); ctx.lineTo(37.5, 9.5); ctx.lineTo(33, 2.5); ctx.closePath(); ctx.fill();
-
-  /* reindeer, facing the direction of travel */
-  const drawDeer = () => {
-    ctx.beginPath(); ctx.ellipse(74, 28, 20, 6.6, -0.03, 0, TAU); ctx.fill();          // body
-    ctx.beginPath();
-    ctx.moveTo(88, 26); ctx.lineTo(96, 13); ctx.lineTo(103, 15); ctx.lineTo(93, 30);
-    ctx.closePath(); ctx.fill();                                                       // neck
-    ctx.beginPath(); ctx.ellipse(100, 12, 6.6, 4.2, -0.18, 0, TAU); ctx.fill();        // head
-    ctx.beginPath(); ctx.ellipse(106, 13.2, 3.6, 2.4, 0.1, 0, TAU); ctx.fill();        // muzzle
-    ctx.beginPath(); ctx.moveTo(93, 6); ctx.lineTo(89, 1); ctx.lineTo(96, 7); ctx.closePath(); ctx.fill(); // ear
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(97, 6); ctx.lineTo(93, -6);
-    ctx.moveTo(95, 1); ctx.lineTo(88, -3);
-    ctx.moveTo(103, 6); ctx.lineTo(106, -6);
-    ctx.moveTo(105, 1); ctx.lineTo(112, -3);
-    ctx.stroke();
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(60, 33); ctx.lineTo(58, 46);
-    ctx.moveTo(67, 33); ctx.lineTo(66, 46);
-    ctx.moveTo(84, 33); ctx.lineTo(86, 46);
-    ctx.moveTo(90, 32); ctx.lineTo(92, 46);
-    ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(55, 25); ctx.lineTo(48, 33); ctx.lineTo(56, 32); ctx.closePath(); ctx.fill(); // tail
-  };
-  drawDeer();
-
-  /* reins from santa to the reindeer */
-  ctx.strokeStyle = 'rgba(255,240,208,.7)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(38, 22); ctx.quadraticCurveTo(60, 16, 92, 20); ctx.stroke();
-
-  ctx.restore();
 }
 
 /* soft light sources painted on top of the glyph buffer: tree halo, snow pool, star */

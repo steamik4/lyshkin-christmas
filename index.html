@@ -161,7 +161,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------------------------------- scene --------------------------------- */
 const CAM = 7.4, TILT = 0.24, ZOOM = 1.0;
-const BASE = -1.05, TREE_H = 3.0, TREE_R = 1.06, TIERS = 4;
+const BASE = -1.05, TREE_H = 3.15, TREE_R = 1.38, TIERS = 4;
 const ANCHOR = 0.66;          // vertical anchor of scene origin, share of grid height
 
 const T_GROUND = 0, T_TREE = 1, T_GARLAND = 2, T_BAUBLE = 3, T_STAR = 4, T_GIFT = 5, T_TRUNK = 6, T_RIBBON = 7;
@@ -179,7 +179,7 @@ function add(x, y, z, r, g, b, typ, t0, phase) {
 }
 const treeR = h => {
   const frac = (h * TIERS) % 1;
-  return TREE_R * (1 - h) * (0.82 + 0.18 * (1 - frac));
+  return TREE_R * Math.pow(1 - h, 0.74) * (0.78 + 0.22 * (1 - frac));
 };
 function sphere(cx, cy, cz, rad, n, col, typ, t0) {
   for (let i = 0; i < n; i++) {
@@ -206,48 +206,14 @@ function buildScene(giftScale) {
     add(r * Math.cos(a), BASE + rand(0, 0.55), r * Math.sin(a), 104, 66, 40, T_TRUNK, rand(0.3, 0.8));
   }
 
-  /* --- tree: filled cone, denser towards the silhouette --- */
-  for (let i = 0; i < 46000; i++) {
-    const u = rnd();
-    const h = 1 - Math.pow(1 - u, 1 / 2.6);         // denser at the wide base
-    const a = rnd() * TAU;
-    const shell = rnd() < 0.52;
-    const rr = shell ? rand(0.86, 1.0) : Math.sqrt(rnd()) * 0.94;
-    const r = treeR(h) * rr;
-    const k = rnd();
-    const g = 172 + 42 * k + 22 * h;                // deeper green low, warmer top
-    add(r * Math.cos(a), BASE + h * TREE_H + rand(-0.012, 0.012), r * Math.sin(a),
-      16 + 20 * k + 46 * h, g, 48 + 22 * k + 14 * h, T_TREE, 0.45 + h * 2.6 + rnd() * 0.1);
-  }
-
-  /* --- warm garland spiral --- */
-  for (let i = 0; i < 4600; i++) {
-    const h = 0.05 + (i / 4599) * 0.83;
-    const a = h * 6.6 * TAU;
-    const r = treeR(h) * (1.06 + rnd() * 0.1);
-    const warm = rnd() < 0.62;
-    add(r * Math.cos(a), BASE + h * TREE_H + rand(-0.035, 0.035), r * Math.sin(a),
-      255, warm ? 208 : 92, warm ? 122 : 74,
-      T_GARLAND, 2.9 + (i / 4599) * 0.55, h * 46);
-  }
-
-  /* --- baubles --- */
-  const BAUBLES = [[236, 60, 64], [255, 198, 86], [96, 150, 255], [255, 138, 190], [255, 148, 52], [176, 104, 232]];
-  for (let i = 0; i < 30; i++) {
-    const h = rand(0.1, 0.86), a = rnd() * TAU, r = treeR(h) * 0.96;
-    const col = BAUBLES[i % BAUBLES.length];
-    sphere(r * Math.cos(a), BASE + h * TREE_H - 0.05, r * Math.sin(a), 0.11, 150, col, T_BAUBLE, 3.1 + rand(0, 1.3));
-  }
-
-  /* --- five point star on top is drawn as a glowing vector star in render() --- */
+  /* the tree, its garland and baubles are drawn analytically in drawTreeCells() */
 
   /* --- presents at the foot of the tree --- */
   const giftSpec = COLS < 70
-    ? [[-148, 1.16, 0.62, 0.46, 0.56, 16, [72, 102, 190], [255, 202, 96]],
-       [34, 1.16, 0.54, 0.4, 0.48, -20, [206, 78, 72], [255, 214, 126]]]
-    : [[-44, 1.32, 0.44, 0.32, 0.4, -16, [72, 102, 190], [255, 202, 96]],
-       [36, 1.36, 0.38, 0.28, 0.34, 18, [60, 150, 104], [238, 74, 68]],
-       [174, 1.36, 0.34, 0.26, 0.32, 28, [206, 78, 72], [255, 214, 126]]];
+    ? [[152, 1.18, 0.46, 0.36, 0.42, 16, [72, 102, 190], [255, 202, 96]],
+       [26, 1.2, 0.4, 0.32, 0.36, -20, [206, 78, 72], [255, 214, 126]]]
+    : [[150, 1.56, 0.44, 0.34, 0.42, -16, [72, 102, 190], [255, 202, 96]],
+       [28, 1.6, 0.4, 0.32, 0.38, 18, [206, 78, 72], [255, 214, 126]]];
   for (const [deg, dist, sx, sy, sz, yaw, body, rib] of giftSpec) {
     const ga = deg * Math.PI / 180, ya = yaw * Math.PI / 180;
     const bx = dist * Math.cos(ga), bz = dist * Math.sin(ga), by = BASE + sy / 2;
@@ -437,21 +403,21 @@ function render(t, dt) {
       const hh = clamp((y - BASE) / TREE_H, 0, 1);
       const front = clamp(dep * 0.85, -1, 1);       // smooth: front of the cone catches the light
       const tierShade = 0.9 + 0.1 * Math.cos(TAU * ((hh * TIERS) % 1));
-      e = 0.036 * (0.26 + 0.74 * Math.pow(hh, 1.1)) * (0.55 + 0.45 * front) * fog * tierShade;
+      e = 0.03 * (0.5 + 0.5 * Math.pow(hh, 1.1)) * (0.82 + 0.18 * front) * fog * tierShade;
     } else if (typ === T_GROUND) {
       const d2 = x * x + z * z;
       e = 0.011 * (0.08 + 0.55 * Math.exp(-d2 * 0.6)) * fog;
     } else if (typ === T_GARLAND) {
-      e = 0.15 * (0.55 + 0.45 * Math.sin(PFa[i] - t * 3.6));
+      e = 0.13 * (0.6 + 0.4 * Math.sin(PFa[i] - t * 3.2));
     } else if (typ === T_BAUBLE) {
-      e = 0.3 * (0.72 + 0.32 * Math.sin(t * 2.1 + PFa[i]));
+      e = 0.16 * (0.72 + 0.32 * Math.sin(t * 2.1 + PFa[i]));
     } else if (typ === T_STAR) {
       e = 0.85 * (0.9 + 0.15 * Math.sin(t * 1.9));
     } else if (typ === T_TRUNK) {
       e = 0.013 * fog;
     } else if (typ === T_GIFT) {
       const d2 = x * x + z * z;
-      e = 0.12 * (0.45 + 0.55 * Math.exp(-d2 * 0.3)) * fog;
+      e = 0.07 * (0.45 + 0.55 * Math.exp(-d2 * 0.3)) * fog;
     } else {
       e = 0.28 * fog;                                // ribbon
     }
@@ -491,19 +457,20 @@ function render(t, dt) {
     }
   }
 
-  /* ASCII star, presents and the flying sleigh: all drawn as glyphs */
+  /* the tree, then the star: all glyphs */
+  drawTreeCells(t);
   if (build > 3.8) drawStarCells(t, ca, sa);
 
   /* tone-map accumulated light into glyph density + colour, then blit */
   const cells = COLS * ROWS;
-  const gain = 1.55;
+  const gain = 1.4;
   for (let c = 0; c < cells; c++) {
     const E = cellE[c];
     if (E < 0.03) continue;
     let v = 1 - Math.exp(-E * gain);
     if (v > 1) v = 1;
     const inv = 1 / E;
-    const lit = 0.4 + 0.8 * v;
+    const lit = 0.55 + 0.5 * v;
     const r = Math.min(255, (cellRS[c] * inv * lit) | 0);
     const g = Math.min(255, (cellGS[c] * inv * lit) | 0);
     const b = Math.min(255, (cellBS[c] * inv * lit) | 0);
@@ -629,26 +596,107 @@ function sleighArt(g) {
 }
 
 /* the star on top, as a glyph diamond with a warm halo */
+/* the tree: a clean ASCII cone with branch bands, a spiral garland and baubles */
 const STAR_ART = [
-  '   #   ',
-  '  ###  ',
-  '#######',
-  '  ###  ',
-  '   #   '
+  '    #    ',
+  '   ###   ',
+  '#########',
+  '  #####  ',
+  '  #   #  '
 ];
+
+function drawTreeCells(t) {
+  const k = FOCAL * ZOOM / CAM;
+  const cx = W * 0.5;
+  const topY = H * ANCHOR - (BASE + TREE_H) * Math.cos(TILT) * k;
+  const baseY = H * ANCHOR - BASE * Math.cos(TILT) * k;
+  const rowTop = Math.max(0, Math.round(topY / CH));
+  const rowBot = Math.min(ROWS - 1, Math.round(baseY / CH));
+  const span = Math.max(1, rowBot - rowTop);
+
+  for (let row = rowTop; row <= rowBot; row++) {
+    const h = clamp((rowBot - row) / span, 0, 1);
+    const halfW = treeR(h) * k;
+    if (halfW < CW * 0.25) continue;
+    const cLeft = Math.max(0, Math.floor((cx - halfW) / CW));
+    const cRight = Math.min(COLS - 1, Math.ceil((cx + halfW) / CW));
+    for (let col = cLeft; col <= cRight; col++) {
+      const dx = Math.abs((col * CW + CW * 0.5) - cx) / halfW;
+      if (dx > 1) continue;
+      const edge = 1 - 0.9 * dx * dx;
+      const band = 0.84 + 0.16 * Math.cos(TAU * ((h * TIERS) % 1));
+      const wob = 0.9 + 0.1 * Math.sin(col * 0.9 + row * 1.6);
+      const lum = clamp(edge * band * wob * (0.55 + 0.45 * h), 0.42, 1);
+      const e = 0.3 + 2.3 * lum;
+      const c = row * COLS + col;
+      if (e > cellE[c]) {
+        cellE[c] = e;
+        cellRS[c] = (14 + 46 * lum) * e;
+        cellGS[c] = (92 + 128 * lum) * e;
+        cellBS[c] = (46 + 44 * lum) * e;
+      }
+    }
+  }
+
+  /* spiral garland, lights travel along it */
+  for (let i = 0; i < 900; i++) {
+    const h = 0.05 + (i / 900) * 0.82;
+    const a = h * 6.2 * TAU + t * 0.45;
+    const rr = treeR(h) * 1.02;
+    const z = Math.sin(a) * rr;
+    if (z < 0.12) continue;
+    const sx = cx + Math.cos(a) * rr * k;
+    const sy = baseY - (h * TREE_H) * Math.cos(TILT) * k;
+    const col = Math.round(sx / CW), row = Math.round(sy / CH);
+    if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
+    const c = row * COLS + col;
+    const warm = (i % 9) < 5;
+    const e = 1.7 + 0.7 * Math.sin(h * 26 - t * 3.2);
+    if (e > cellE[c]) {
+      cellE[c] = e;
+      cellRS[c] = 255 * e;
+      cellGS[c] = (warm ? 208 : 116) * e;
+      cellBS[c] = (warm ? 124 : 84) * e;
+    }
+  }
+
+  /* baubles on the front of the cone */
+  for (let i = 0; i < 14; i++) {
+    const h = 0.14 + ((i * 0.618) % 0.68);
+    const a = i * 2.399 + t * 0.16;
+    const z = Math.sin(a);
+    if (z < 0.25) continue;
+    const rr = treeR(h) * 0.94;
+    const sx = cx + Math.cos(a) * rr * k;
+    const sy = baseY - (h * TREE_H) * Math.cos(TILT) * k;
+    const col = Math.round(sx / CW), row = Math.round(sy / CH);
+    if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
+    const c = row * COLS + col;
+    const e = 2.0 + 0.4 * Math.sin(t * 2 + i);
+    const hue = i % 3;
+    if (e > cellE[c]) {
+      cellE[c] = e;
+      cellRS[c] = 255 * e;
+      cellGS[c] = (hue === 0 ? 96 : 210) * e;
+      cellBS[c] = (hue === 0 ? 88 : 120) * e;
+    }
+  }
+}
+
+/* the star on top, as crisp glyphs */
 function drawStarCells(t, ca, sa) {
   const tip = projAt(0, BASE + TREE_H, 0, ca, sa);
   const rows = STAR_ART.length, cols = STAR_ART[0].length;
-  const r0 = Math.round(tip[1] / CH) - rows;
+  const r0 = Math.round(tip[1] / CH) - rows + 1;
   const c0 = Math.round(tip[0] / CW) - (cols >> 1);
-  const pulse = 0.86 + 0.14 * Math.sin(t * 2.4);
+  const pulse = 0.9 + 0.1 * Math.sin(t * 2.4);
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (STAR_ART[r].charCodeAt(c) !== 35) continue;
       const col = c0 + c, row = r0 + r;
       if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
       const cell = row * COLS + col;
-      const e = 2.6 * pulse;
+      const e = 1.8 * pulse;
       if (e > cellE[cell]) {
         cellE[cell] = e;
         cellRS[cell] = 255 * e;
@@ -682,7 +730,7 @@ function drawGlows(ca, sa, t) {
   ctx.translate(base[0], base[1]);
   ctx.scale(1, 0.24);
   g = ctx.createRadialGradient(0, 0, 0, 0, 0, k * 1.75);
-  g.addColorStop(0, 'rgba(255,172,84,.36)');
+  g.addColorStop(0, 'rgba(255,172,84,.46)');
   g.addColorStop(.45, 'rgba(255,138,58,.14)');
   g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g;
